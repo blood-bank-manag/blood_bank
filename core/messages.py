@@ -1,9 +1,17 @@
 """User-facing message templates, grouped by display severity."""
 
-from enum import Enum
+from enum import StrEnum
 
 
-class MessageTemplate(str, Enum):
+class MessageTemplate(StrEnum):
+    """
+    Base class for message templates.
+    Each message template can be rendered with dynamic values using the `render` method.
+    for example, if a message template is defined as "Hello, {name}!", you can render it with a specific name like this:
+        message = MessageTemplate("Hello, {name}!")
+        rendered_message = message.render(name="Alice")
+    """
+
     def render(self, **values: object) -> str:
         return self.value.format(**values)
 
@@ -36,8 +44,8 @@ class WarningMessage(MessageTemplate):
 
 
 class InfoMessage(MessageTemplate):
-    OLDEST_UNIT_ISSUED = "Oldest unit issued (*)"
-    MARKED_URGENT = "Marked urgent (*)"
+    OLDEST_UNIT_ISSUED = "Oldest unit issued"
+    MARKED_URGENT = "Marked urgent"
     DONATION_RECORDED = "Donation recorded: unit {barcode}, expires {expires}"
     DONOR_REGISTERED = "Donor registered (ID {donor_id})"
     REQUEST_CREATED = "Request #{request_id} created"
@@ -60,14 +68,6 @@ def warning_message(message: WarningMessage, **values: object) -> str:
 def info_message(message: InfoMessage, **values: object) -> str:
     """Render an info message enum member."""
     return message.render(**values)
-
-
-def field_required(field: str) -> str:
-    return error_message(ErrorMessage.FIELD_REQUIRED, field=field)
-
-
-def positive_number_required(field: str) -> str:
-    return error_message(ErrorMessage.POSITIVE_NUMBER_REQUIRED, field=field)
 
 
 if __name__ == "__main__":
