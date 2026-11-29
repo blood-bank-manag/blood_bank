@@ -70,19 +70,6 @@ def positive_number_required(field: str) -> str:
     return error_message(ErrorMessage.POSITIVE_NUMBER_REQUIRED, field=field)
 
 
-__all__ = [
-    "ErrorMessage",
-    "InfoMessage",
-    "MessageTemplate",
-    "WarningMessage",
-    "error_message",
-    "field_required",
-    "info_message",
-    "positive_number_required",
-    "warning_message",
-]
-
-
 if __name__ == "__main__":
     print(error_message(ErrorMessage.DONATED_LESS_THAN_90_DAYS_AGO))
     print(warning_message(WarningMessage.CRITICAL_STOCK, blood_type="A+", count=4))

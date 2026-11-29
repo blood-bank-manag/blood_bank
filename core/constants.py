@@ -1,6 +1,5 @@
 from enum import Enum
 from datetime import datetime
-import re
 
 class BloodType(Enum):
     A_POSITIVE = "A+"
