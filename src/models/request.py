@@ -8,16 +8,12 @@ tracking required units, urgency status, and fulfillment progress,
 along with validation utilities for input fields.
 
 """
-from src.core.constants import STATUS_PENDING, validate_blood_type
+from src.core.constants import RequestStatus, validate_blood_type
 from src.core.exceptions import ValidationError
-from src.core.messages import (
-    ERR_FIELD_POSITIVE,
-    ERR_FIELD_REQUIRED,
-)
-
+from src.core.messages import ErrorMessage
 
 class Request:
-    def __init__(self, id, hospital, blood_type, units, urgent=0, status=STATUS_PENDING, created_at=None, issued_count=0):
+    def __init__(self, id, hospital, blood_type, units, urgent=0, status=RequestStatus.PENDING.value, created_at=None, issued_count=0):
         self.id = id
         self.hospital = hospital
         self.blood_type = blood_type
@@ -28,7 +24,7 @@ class Request:
         self.issued_count = issued_count
 
     def is_pending(self):
-        return self.status == STATUS_PENDING
+        return self.status == RequestStatus.PENDING.value
 
     def remaining(self):
         return max(0, self.units - self.issued_count)
