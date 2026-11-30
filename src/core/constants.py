@@ -1,5 +1,5 @@
 """
- Writer: Ayman Mohamed
+Writer: Ayman Mohamed
 """
 
 from datetime import date, datetime

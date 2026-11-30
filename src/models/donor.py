@@ -1,4 +1,3 @@
-
 """
 Writer: Ayman Mohamed
 
@@ -50,11 +49,7 @@ class Donor:
 
     @id.setter
     def id(self, value: int) -> None:
-        if (
-            not isinstance(value, int)
-            or isinstance(value, bool)
-            or value <= 0
-        ):
+        if not isinstance(value, int) or isinstance(value, bool) or value <= 0:
             raise ValidationError(
                 "ID must be a positive integer",
                 "Donor",
@@ -111,7 +106,7 @@ class Donor:
 
     @birth_date.setter
     def birth_date(self, value: date) -> None:
-        if not isinstance(value, date) or isinstance(value, type(None)):
+        if not isinstance(value, date) or (value is None):
             raise ValidationError(
                 "Birth date must be a valid date",
                 "Donor",
@@ -234,12 +229,9 @@ class Donor:
 
         if (
             days is not None
-            and days
-            < Rules.MINIMUM_TIME_INTERVAL_BETWEEN_DONATIONS_IN_DAYS.value
+            and days < Rules.MINIMUM_TIME_INTERVAL_BETWEEN_DONATIONS_IN_DAYS.value
         ):
-            reasons.append(
-                Rules.MINIMUM_TIME_INTERVAL_BETWEEN_DONATIONS_IN_DAYS.name
-            )
+            reasons.append(Rules.MINIMUM_TIME_INTERVAL_BETWEEN_DONATIONS_IN_DAYS.name)
 
         return reasons
 
@@ -251,8 +243,7 @@ class Donor:
 
         if reasons:
             raise ValidationError(
-                "Donor is ineligible for donation: "
-                + ", ".join(reasons),
+                "Donor is ineligible for donation: " + ", ".join(reasons),
                 "Donor",
             )
 
@@ -294,7 +285,7 @@ class Donor:
                 last_donation=data.get("last_donation"),
             )
 
-        except (ValidationError, ValueError, TypeError):
+        except ValidationError, ValueError, TypeError:
             return False
 
         return True

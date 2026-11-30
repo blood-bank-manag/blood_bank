@@ -1,5 +1,5 @@
 """
- Writer: Ayman Mohamed
+Writer: Ayman Mohamed
 """
 
 """User-facing message templates, grouped by display severity."""
