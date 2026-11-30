@@ -1,3 +1,7 @@
+"""
+ Writer: Ayman Mohamed
+"""
+
 """User-facing message templates, grouped by display severity."""
 
 from enum import StrEnum
