@@ -1,7 +1,5 @@
-
 import sqlite3
 from pathlib import Path
-
 
 # Default database path
 DB_PATH: str = "blood_bank.db"
