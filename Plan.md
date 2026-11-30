@@ -4,8 +4,32 @@
 > الملف ده **شرح مش كود**: بيقولك كل حاجة المفروض تعمل إيه وتاخد إيه وترجع إيه، والكود عليك.
 > أي تعديل على **العقود** (أسماء الـ functions وشكل اللي بترجعه) أو على الـ **Schema** لازم يتفق عليه الفريق كله ويتحدث هنا.
 
-**التقنيات:** Python 3.10+، و`sqlite3`، و`tkinter` + `ttk`، و`unittest` للاختبارات.
-كلهم مدمجين في Python، يعني **مفيش أي `pip install`** (لا Gradio ولا pandas ولا tkcalendar).
+**التقنيات:** Python 3.15+، وإدارة البيئة والتشغيل بـ`uv`، و`sqlite3`، و`tkinter` + `ttk`، و`pytest` للاختبارات.
+`sqlite3` و`tkinter` من مكتبات Python القياسية. أدوات التطوير (`pytest` و`ruff`) معرفة في `pyproject.toml` وبيثبتها `uv`؛ ما تستخدموش `pip` أو تثبيت يدوي للحزم.
+
+### تجهيز وتشغيل المشروع باستخدام `uv`
+
+ثبتوا `uv` مرة واحدة على الجهاز، وتأكدوا إن Python 3.15 متاح. لو مش موجود:
+
+```bash
+uv python install 3.15
+```
+
+من جذر المشروع، جهزوا البيئة وثبتوا الاعتماديات:
+
+```bash
+uv sync
+```
+
+`uv sync` بيجهز `.venv` وبيثبت اعتماديات المشروع وأدوات التطوير من `pyproject.toml` و`uv.lock`. مش محتاجين تفعّلوا البيئة يدويًا؛ شغلوا أوامر المشروع بـ`uv run`:
+
+```bash
+uv run python main.py
+uv run pytest
+uv run ruff check
+```
+
+لما تتغير الاعتماديات في `pyproject.toml`، شغلوا `uv lock` لمراجعة/تحديث `uv.lock`، وبعدها `uv sync`.
 
 ---
 
@@ -71,43 +95,44 @@ blood_bank/
 ├── README.md                    أيمن    — (إياد وإيتن يكتبوا جزء الـ DB)
 ├── .gitignore                   أيمن    — يتجاهل ملف الـ DB والـ exports والـ __pycache__
 │
-├── core/
-│   ├── __init__.py              أيمن
-│   ├── exceptions.py            أيمن    — ValidationError
-│   ├── constants.py             أيمن    — الثوابت وأنواع الدم والمستشفيات و parse_date
-│   └── messages.py              أيمن    — كل نصوص الرسائل
-│
-├── db/
-│   ├── __init__.py              إياد
-│   ├── schema.sql               إياد    — الجداول الثلاثة
-│   ├── connection.py            إياد    — فتح الاتصال وتجهيز الـ DB
-│   ├── donors_repo.py           إياد    — كل عمليات جدول donors
-│   ├── units_repo.py            إياد + إيتن  — إياد: الإدخال والقراءة / إيتن: المخزون والصلاحية
-│   ├── requests_repo.py         إيتن    — كل عمليات جدول requests والصرف
-│   ├── reports.py               إيتن    — تصدير CSV
-│   └── seed.py                  إياد    — البيانات التجريبية
-│
-├── models/
-│   ├── __init__.py              أيمن
-│   ├── donor.py                 أيمن    — class Donor
-│   ├── blood_unit.py            أنس     — class BloodUnit
-│   └── request.py               معاذ    — class Request
-│
-├── services/
-│   ├── __init__.py              أيمن
-│   ├── donation_service.py      أيمن    — class DonationService
-│   ├── stock_service.py         أنس     — class StockService
-│   ├── matching_service.py      معاذ    — class MatchingService
-│   └── compatibility.py         معاذ    — جدول التوافق بين الأنواع
-│
-├── ui/
-│   ├── __init__.py              أنور
-│   ├── app.py                   أنور    — النافذة الرئيسية والتابات
-│   ├── feedback.py              أنور    — عرض الرسائل والتعامل مع الأخطاء
-│   ├── donors_tab.py            أنور    — تاب Donors
-│   ├── stock_tab.py             أنور    — تاب Stock
-│   ├── requests_tab.py          أنور    — تاب Requests
-│   └── mock_services.py         أنور    — services وهمية لحد ما الـ backend يخلص
+| src/
+│  ├── core/
+│  │   ├── __init__.py              أيمن
+│  │   ├── exceptions.py            أيمن    — ValidationError
+│  │   ├── constants.py             أيمن    — الثوابت وأنواع الدم والمستشفيات و parse_date
+│  │   └── messages.py              أيمن    — كل نصوص الرسائل
+│  │
+│  ├── db/
+│  │   ├── __init__.py              إياد
+│  │   ├── schema.sql               إياد    — الجداول الثلاثة
+│  │   ├── connection.py            إياد    — فتح الاتصال وتجهيز الـ DB
+│  │   ├── donors_repo.py           إياد    — كل عمليات جدول donors
+│  │   ├── units_repo.py            إياد + إيتن  — إياد: الإدخال والقراءة / إيتن: المخزون والصلاحية
+│  │   ├── requests_repo.py         إيتن    — كل عمليات جدول requests والصرف
+│  │   ├── reports.py               إيتن    — تصدير CSV
+│  │   └── seed.py                  إياد    — البيانات التجريبية
+│  │
+│  ├── models/
+│  │   ├── __init__.py              أيمن
+│  │   ├── donor.py                 أيمن    — class Donor
+│  │   ├── blood_unit.py            أنس     — class BloodUnit
+│  │   └── request.py               معاذ    — class Request
+│  │
+│  ├── services/
+│  │   ├── __init__.py              أيمن
+│  │   ├── donation_service.py      أيمن    — class DonationService
+│  │   ├── stock_service.py         أنس     — class StockService
+│  │   ├── matching_service.py      معاذ    — class MatchingService
+│  │   └── compatibility.py         معاذ    — جدول التوافق بين الأنواع
+│  │
+│  └── ui/
+│      ├── __init__.py              أنور
+│      ├── app.py                   أنور    — النافذة الرئيسية والتابات
+│      ├── feedback.py              أنور    — عرض الرسائل والتعامل مع الأخطاء
+│      ├── donors_tab.py            أنور    — تاب Donors
+│      ├── stock_tab.py             أنور    — تاب Stock
+│      ├── requests_tab.py          أنور    — تاب Requests
+│      └── mock_services.py         أنور    — services وهمية لحد ما الـ backend يخلص
 │
 ├── tests/
 │   ├── __init__.py              إياد
@@ -324,7 +349,7 @@ blood_bank/
 
 ### 5.7 البيانات التجريبية — `seed.py` (إياد)
 
-بيتشغل بـ `python -m db.seed`، بيمسح الـ DB ويملاها من جديد. البيانات لازم تخدم الـ demo والاختبارات:
+بيتشغل بـ `uv run python -m src.db.seed`، بيمسح الـ DB ويملاها من جديد. البيانات لازم تخدم الـ demo والاختبارات:
 
 **8 متبرعين** بالـ 8 أنواع، منهم:
 - **Karim M.** نوع O-، آخر تبرع من 97 يوم ← يظهر Eligible (زي شاشة الـ PDF).
@@ -584,7 +609,7 @@ Dictionary المفتاح فيه نوع **المستلم** (المريض)، وا
 
 ## 10. الاختبارات (Testing)
 
-**التشغيل:** `python -m unittest discover tests -v`
+**التشغيل:** `uv run pytest`
 
 **التجهيز (`helpers.py` — إياد):**
 - دالة بتعمل ملف DB مؤقت، وتنادي set_db_path عليه، وتنادي init_db.
@@ -677,7 +702,7 @@ Dictionary المفتاح فيه نوع **المستلم** (المريض)، وا
 
 ### أنور (UI)
 
-- **W1** — main.py وapp.py: النافذة والتابات الفاضية. *Done:* python main.py بيفتح.
+- **W1** — main.py وapp.py: النافذة والتابات الفاضية. *Done:* `uv run python main.py` بيفتح.
 - **W2** — feedback.py وmock_services.py وملف init في ui.
 - **W3** — تاب Donors كامل.
 - **W4** — تاب Stock كامل.
@@ -764,16 +789,17 @@ Dictionary المفتاح فيه نوع **المستلم** (المريض)، وا
 ### محتويات الـ README
 
 1. اسم المشروع والمشكلة والـ users الثلاثة.
-2. المتطلبات: Python 3.10+ بس.
-3. التشغيل: الأول `python -m db.seed` وبعدين `python main.py`.
-4. الاختبارات: `python -m unittest discover tests -v`.
-5. هيكل المشروع والـ 3 tiers.
-6. الـ Schema والعلاقات (إياد وإيتن).
-7. جدول القواعد R1–R8 والرسائل.
-8. ملاحظة إن رسائل Gradio اتنفذت بـ messagebox.
-9. شرح الصرف الجزئي وترتيب المطابقة.
-10. الـ diagrams.
-11. الفريق وتوزيع الشغل.
+2. المتطلبات: `uv` وPython 3.15+.
+3. تجهيز البيئة: `uv sync`.
+4. التشغيل: الأول `uv run python -m src.db.seed` وبعدين `uv run python main.py`.
+5. الاختبارات: `uv run pytest`.
+6. هيكل المشروع والـ 3 tiers.
+7. الـ Schema والعلاقات (إياد وإيتن).
+8. جدول القواعد R1–R8 والرسائل.
+9. ملاحظة إن رسائل Gradio اتنفذت بـ messagebox.
+10. شرح الصرف الجزئي وترتيب المطابقة.
+11. الـ diagrams.
+12. الفريق وتوزيع الشغل.
 
 ### سكريبت الـ Demo (دقيقتين)
 
@@ -817,7 +843,7 @@ Dictionary المفتاح فيه نوع **المستلم** (المريض)، وا
 
 ## 16. Definition of Done النهائي
 
-- [ ] البرنامج بيشتغل على جهاز نضيف من غير أي pip install.
+- [ ] على جهاز جديد: تثبيت `uv`، ثم `uv sync`، وبعدها البرنامج والاختبارات يشتغلوا بأوامر `uv run` من غير تثبيت يدوي للحزم.
 - [ ] الـ 3 tiers منفصلين، ومفيش sqlite3 برا db ولا tkinter برا ui.
 - [ ] 3 جداول بـ PK وFK وconstraints.
 - [ ] 3+ classes وValidationError.
