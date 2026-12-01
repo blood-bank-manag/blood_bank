@@ -1,11 +1,13 @@
 """
 Writer: Moaaz Sabry
+Writer: Ayman Mohammed
 
 Match a blood request with available blood units based on compatibility rules 
 and urgency, returning a list of matching units to issue.
 
 """
 
+from src.core import BloodType, validate_blood_type
 from src.services.compatibility import compatible_donor_types
 
 
@@ -15,7 +17,12 @@ def match_request_to_units(request, available_units):
     
     valid_units = []
     for unit in available_units:
-        if unit.blood_type in compatible_types and unit.status == "available":
+        unit_blood_type = (
+            unit.blood_type
+            if isinstance(unit.blood_type, BloodType)
+            else validate_blood_type(unit.blood_type)
+        )
+        if unit_blood_type in compatible_types and unit.status == "available":
             valid_units.append(unit)
             
     valid_units.sort(key=lambda u: u.expiry_date)
