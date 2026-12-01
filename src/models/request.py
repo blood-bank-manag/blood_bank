@@ -8,31 +8,44 @@ tracking required units, urgency status, and fulfillment progress,
 along with validation utilities for input fields.
 
 """
-from src.core.constants import RequestStatus, validate_blood_type
-from src.core.exceptions import ValidationError
-from src.core.messages import ErrorMessage
+from __future__ import annotations
+from dataclasses import dataclass
+from typing import Any, Optional
 
+from core.constants import (
+    RequestStatus,
+    validate_blood_type,
+)
+from core.exceptions import ValidationError
+from core.messages import (
+    ErrorMessage,
+    error_message,
+)
+
+
+@dataclass
 class Request:
-    def __init__(self, id, hospital, blood_type, units, urgent=0, status=RequestStatus.PENDING.value, created_at=None, issued_count=0):
-        self.id = id
-        self.hospital = hospital
-        self.blood_type = blood_type
-        self.units = units
-        self.urgent = urgent
-        self.status = status
-        self.created_at = created_at
-        self.issued_count = issued_count
+    id: Optional[int]
+    hospital: str
+    blood_type: str
+    units: int
+    urgent: int = 0
+    status: str = RequestStatus.PENDING.value
+    created_at: Optional[str] = None
+    issued_count: int = 0
 
-    def is_pending(self):
-        return self.status == RequestStatus.PENDING.value
-
-    def remaining(self):
+    @property
+    def remaining(self) -> int:
         return max(0, self.units - self.issued_count)
 
-    def is_complete(self):
-        return self.remaining() == 0
+    @property
+    def is_complete(self) -> bool:
+        return self.remaining == 0
 
-    def to_dict(self):
+    def is_pending(self) -> bool:
+        return self.status == RequestStatus.PENDING.value
+
+    def to_dict(self) -> dict[str, Any]:
         return {
             "id": self.id,
             "hospital": self.hospital,
@@ -42,35 +55,53 @@ class Request:
             "status": self.status,
             "created_at": self.created_at,
             "issued_count": self.issued_count,
-            "remaining": self.remaining(),
+            "remaining": self.remaining,
         }
 
+    @classmethod
+    def from_dict(cls, data: dict[str, Any]) -> Request:
+        return cls(
+            id=data.get("id"),
+            hospital=data["hospital"],
+            blood_type=data["blood_type"],
+            units=int(data["units"]),
+            urgent=int(data.get("urgent", 0)),
+            status=data.get("status", RequestStatus.PENDING.value),
+            created_at=data.get("created_at"),
+            issued_count=int(data.get("issued_count", 0)),
+        )
 
-def request_from_dict(data):
-    """Create and return a Request instance from a dictionary."""
-    return Request(
-        id=data.get("id"),
-        hospital=data["hospital"],
-        blood_type=data["blood_type"],
-        units=int(data["units"]),
-        urgent=int(data.get("urgent", 0)),
-        status=data.get("status", STATUS_PENDING),
-        created_at=data.get("created_at"),
-        issued_count=int(data.get("issued_count", 0)),
-    )
+    @staticmethod
+    def validate_fields(hospital: Any, blood_type: Any, units: Any) -> None:
+        if not hospital or not str(hospital).strip():
+            raise ValidationError(
+                error_message(ErrorMessage.FIELD_REQUIRED, field="Hospital"),
+                field="hospital",
+            )
 
+        if not blood_type or not str(blood_type).strip():
+            raise ValidationError(
+                error_message(ErrorMessage.FIELD_REQUIRED, field="Blood type"),
+                field="blood_type",
+            )
+        # استخدام دالة أيمن validate_blood_type
+        validate_blood_type(str(blood_type).strip())
 
-def validate_request_fields(hospital, blood_type, units):
-    """Validate request input fields and raise ValidationError if invalid."""
-    if not hospital or not str(hospital).strip():
-        raise ValidationError(ERR_FIELD_REQUIRED.format(field="Hospital"), field="hospital")
+        if units is None or isinstance(units, bool):
+            raise ValidationError(
+                error_message(ErrorMessage.POSITIVE_NUMBER_REQUIRED, field="Units"),
+                field="units",
+            )
+        try:
+            units_int = int(units)
+        except (ValueError, TypeError):
+            raise ValidationError(
+                error_message(ErrorMessage.POSITIVE_NUMBER_REQUIRED, field="Units"),
+                field="units",
+            )
 
-    validate_blood_type(blood_type)
-
-    try:
-        units = int(units)
-    except (ValueError, TypeError):
-        raise ValidationError(ERR_FIELD_POSITIVE.format(field="Units"), field="units")
-
-    if units < 1 or units > 20:
-        raise ValidationError(ERR_FIELD_POSITIVE.format(field="Units"), field="units")
+        if units_int < 1 or units_int > 20 or str(units).strip() != str(units_int):
+            raise ValidationError(
+                error_message(ErrorMessage.POSITIVE_NUMBER_REQUIRED, field="Units"),
+                field="units",
+            )
