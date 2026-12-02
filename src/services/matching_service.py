@@ -30,15 +30,6 @@ def match_request_to_units(
     Returns up to the required number of matching units.
     """
 
-    if not isinstance(request, Request):
-        raise TypeError("request must be a Request instance.")
-
-    if available_units is None:
-        raise ValueError("Available units cannot be None.")
-
-    if not isinstance(available_units, list):
-        raise TypeError("available_units must be a list.")
-
     needed_count = request.remaining()
 
     if needed_count <= 0:
@@ -53,11 +44,6 @@ def match_request_to_units(
     valid_units = []
 
     for unit in available_units:
-        if not isinstance(unit, BloodUnit):
-            raise TypeError(
-                "available_units must contain only BloodUnit instances."
-            )
-
         if unit.status != BloodUnitStatus.AVAILABLE:
             continue
 
