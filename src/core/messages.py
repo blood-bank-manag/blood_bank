@@ -39,6 +39,8 @@ class ErrorMessage(MessageTemplate):
     DONOR_HAS_BLOOD_UNITS = "Donor has blood units and cannot be deleted"
     PHONE_ALREADY_REGISTERED = "Phone number already registered"
     NO_COMPATIBLE_UNITS = "No compatible units available"
+    BAD_VALUE = "Invalid value for {field}"
+
 
 
 class WarningMessage(MessageTemplate):
