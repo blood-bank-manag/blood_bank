@@ -1,32 +1,106 @@
+
 """
 Writer: Moaaz Sabry
+Writer: Ayman Mohammed
 
-Blood Bank Compatibility Module.
+Red Blood Cell Compatibility Module.
 
-This module defines the blood type compatibility rules between recipients and donors , ensuring that rare types like O- 
-are always prioritized last for emergency use 
-
+Defines ABO and RhD compatibility rules for red blood
+cell transfusions.
 """
 
+from ..core import (
+    BloodType,
+    validate_blood_type,
+)
 
-COMPATIBILITY_MAP = {
-    "O-": ["O-"],
-    "O+": ["O+", "O-"],
-    "A-": ["A-", "O-"],
-    "A+": ["A+", "A-", "O+", "O-"],
-    "B-": ["B-", "O-"],
-    "B+": ["B+", "B-", "O+", "O-"],
-    "AB-": ["AB-", "A-", "B-", "O-"],
-    "AB+": ["AB+", "AB-", "A+", "A-", "B+", "B-", "O+", "O-"],
+COMPATIBILITY_MAP: dict[BloodType, tuple[BloodType, ...]] = {
+    BloodType.A_NEGATIVE: (
+        BloodType.A_NEGATIVE,
+        BloodType.O_NEGATIVE,
+    ),
+
+    BloodType.A_POSITIVE: (
+        BloodType.A_POSITIVE,
+        BloodType.A_NEGATIVE,
+        BloodType.O_POSITIVE,
+        BloodType.O_NEGATIVE,
+    ),
+
+    BloodType.B_NEGATIVE: (
+        BloodType.B_NEGATIVE,
+        BloodType.O_NEGATIVE,
+    ),
+
+    BloodType.B_POSITIVE: (
+        BloodType.B_POSITIVE,
+        BloodType.B_NEGATIVE,
+        BloodType.O_POSITIVE,
+        BloodType.O_NEGATIVE,
+    ),
+
+    BloodType.AB_NEGATIVE: (
+        BloodType.AB_NEGATIVE,
+        BloodType.A_NEGATIVE,
+        BloodType.B_NEGATIVE,
+        BloodType.O_NEGATIVE,
+    ),
+
+    BloodType.AB_POSITIVE: (
+        BloodType.AB_POSITIVE,
+        BloodType.AB_NEGATIVE,
+        BloodType.A_POSITIVE,
+        BloodType.A_NEGATIVE,
+        BloodType.B_POSITIVE,
+        BloodType.B_NEGATIVE,
+        BloodType.O_POSITIVE,
+        BloodType.O_NEGATIVE,
+    ),
+
+    BloodType.O_NEGATIVE: (
+        BloodType.O_NEGATIVE,
+    ),
+
+    BloodType.O_POSITIVE: (
+        BloodType.O_POSITIVE,
+        BloodType.O_NEGATIVE,
+    ),
 }
 
 
-def compatible_donor_types(recipient):
-    """return ordered list of compatible donor blood types for a recipient."""
-    return COMPATIBILITY_MAP.get(recipient, [])
+def _normalize_blood_type(value: BloodType | str) -> BloodType:
+    """Convert a valid string or BloodType into a BloodType enum."""
+
+    if isinstance(value, BloodType):
+        return value
+
+    if not isinstance(value, str):
+        raise TypeError("Blood type must be a string or BloodType.")
+
+    return validate_blood_type(value)
 
 
-def can_receive(recipient, donor):
-    """return True if recipient can safely receive blood from donor."""
-    return donor in compatible_donor_types(recipient)
+def compatible_donor_types(
+    blood_type: BloodType | str,
+) -> list[BloodType]:
+    """
+    Return ordered compatible donor blood types for a recipient.
 
+    The ordering starts with the identical blood type.
+    """
+
+    recipient = _normalize_blood_type(blood_type)
+
+    return list(COMPATIBILITY_MAP[recipient])
+
+
+def can_receive(
+    blood_type: BloodType | str,
+    donor_blood_type: BloodType | str,
+) -> bool:
+    """Check whether a donor blood type is ABO/RhD compatible."""
+
+    recipient = _normalize_blood_type(blood_type)
+    donor = _normalize_blood_type(donor_blood_type)
+
+    return donor in COMPATIBILITY_MAP[recipient]

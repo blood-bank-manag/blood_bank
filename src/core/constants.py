@@ -57,7 +57,7 @@ class Rules(ReadableEnum):
 class RequestStatus(ReadableEnum):
     PENDING = "pending"
     FULFILLED = "fulfilled"
-    REJECTED = "rejected"
+    REJECTED = "cancelled"
 
 
 class BloodUnitStatus(ReadableEnum):
