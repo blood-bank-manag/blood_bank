@@ -5,6 +5,8 @@ Writer: Ayman Mohamed
 from datetime import date, datetime
 from enum import Enum
 
+from .exceptions import ValidationError
+
 
 class ReadableEnum(Enum):
     def readable_name(self) -> str:
@@ -57,7 +59,7 @@ class Rules(ReadableEnum):
 class RequestStatus(ReadableEnum):
     PENDING = "pending"
     FULFILLED = "fulfilled"
-    REJECTED = "cancelled"
+    CANCELLED = "cancelled"
 
 
 class BloodUnitStatus(ReadableEnum):
@@ -79,7 +81,7 @@ def parse_date(date_string: str) -> date:
         t = datetime.strptime(date_string, "%Y-%m-%d")
         return t.date()
     except ValueError:
-        raise ValueError(
+        raise ValidationError(
             f"Invalid date format: {date_string}. Expected format: YYYY-MM-DD"
         )
 
@@ -89,9 +91,9 @@ def validate_blood_type(blood_type: str) -> BloodType:
     try:
         return BloodType(blood_type)
     except ValueError:
-        raise ValueError(
+        raise ValidationError(
             f"Invalid blood type: {blood_type}. Expected one of: {[bt.value for bt in BloodType]}"
-        )
+        ) from None
 
 
 if __name__ == "__main__":
@@ -99,7 +101,7 @@ if __name__ == "__main__":
     try:
         parsed_date = parse_date("2027-10-30")
         print(f"Parsed date: {parsed_date}")
-    except ValueError as e:
+    except ValidationError as e:
         print(e)
 
     # Example usage of validate_blood_type
@@ -108,5 +110,5 @@ if __name__ == "__main__":
         print(f"Validated blood type: {blood_type.value}")
         print(f"Validated blood type: {blood_type.name}")
         print(f"Validated blood type: {blood_type}")
-    except ValueError as e:
+    except ValidationError as e:
         print(e)

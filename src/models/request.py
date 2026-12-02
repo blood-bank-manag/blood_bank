@@ -9,7 +9,7 @@ Blood Bank Request Model.
 from datetime import date
 from typing import Any
 
-from src.core import (
+from ..core import (
     BloodType,
     ErrorMessage,
     RequestStatus,
@@ -137,10 +137,6 @@ class Request:
     def created_at(self, value: date | str) -> None:
         try:
             parsed = parse_date(value) if isinstance(value, str) else value
-
-            if not isinstance(parsed, date):
-                raise TypeError
-
             self._created_at = parsed
 
         except (ValueError, TypeError):

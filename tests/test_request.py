@@ -37,13 +37,13 @@ def test_constructor_accepts_string_enum_and_date_values(
 
 def test_constructor_accepts_enum_values(valid_request_data: dict[str, object]) -> None:
     valid_request_data["blood_type"] = BloodType.A_NEGATIVE
-    valid_request_data["status"] = RequestStatus.REJECTED
+    valid_request_data["status"] = RequestStatus.CANCELLED
     valid_request_data["created_at"] = "2026-11-21"
 
     request = Request(**valid_request_data)
 
     assert request.blood_type is BloodType.A_NEGATIVE
-    assert request.status is RequestStatus.REJECTED
+    assert request.status is RequestStatus.CANCELLED
     assert request.created_at == date(2026, 11, 21)
 
 
@@ -199,7 +199,7 @@ def test_property_setters_validate_and_normalize_values(
     assert request.blood_type is BloodType.AB_NEGATIVE
     assert request.units == 5
     assert request.urgent is False
-    assert request.status is RequestStatus.REJECTED
+    assert request.status is RequestStatus.CANCELLED
     assert request.created_at == date(2026, 11, 22)
     assert request.issued_count == 2
 

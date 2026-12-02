@@ -10,11 +10,10 @@ import re
 from datetime import date, timedelta
 from typing import Any
 
-from core.messages import ErrorMessage
-
 from ..core import (
     BloodType,
     BloodUnitStatus,
+    ErrorMessage,
     Rules,
     ValidationError,
     error_message,
