@@ -73,10 +73,6 @@ def _normalize_blood_type(value: BloodType | str) -> BloodType:
 
     if isinstance(value, BloodType):
         return value
-
-    if not isinstance(value, str):
-        raise TypeError("Blood type must be a string or BloodType.")
-
     return validate_blood_type(value)
 
 

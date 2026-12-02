@@ -9,7 +9,7 @@ from datetime import date, timedelta
 from itertools import count
 
 from core.constants import BLOOD_SHELF_LIFE_IN_DAYS, RequestStatus
-from db import connection, donors_repo, units_repo, requests_repo
+from db import connection, donors_repo, requests_repo, units_repo
 
 TODAY: date = date.today()
 barcode_counter: count = count(1)
