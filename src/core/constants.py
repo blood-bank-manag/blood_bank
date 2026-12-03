@@ -175,20 +175,3 @@ def validate_blood_type(blood_type: str) -> BloodType:
             f"Invalid blood type: {blood_type}. Expected one of: {[bt.value for bt in BloodType]}"
         ) from None
 
-
-if __name__ == "__main__":
-    # Example usage of parse_date
-    try:
-        parsed_date = parse_date("2027-10-30")
-        print(f"Parsed date: {parsed_date}")
-    except ValidationError as e:
-        print(e)
-
-    # Example usage of validate_blood_type
-    try:
-        blood_type = validate_blood_type("A+")
-        print(f"Validated blood type: {blood_type.value}")
-        print(f"Validated blood type: {blood_type.name}")
-        print(f"Validated blood type: {blood_type}")
-    except ValidationError as e:
-        print(e)

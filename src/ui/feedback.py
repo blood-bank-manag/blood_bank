@@ -16,9 +16,7 @@ def show_info(msg: str, title: str = "Notice"):
 
 
 def show_warning(msg, title: str = "Warning"):
-    """uv run ruff check
-
-
+    """
     use src/core/messages.py warning_message() function to create the msg
     """
     messagebox.showwarning(title, msg)
